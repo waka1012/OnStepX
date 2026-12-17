@@ -60,10 +60,9 @@
 
 // If runtime axis settings are enabled changes in the section below will be ignored (disable in SWS or by wiping NV/EEPROM):
 // \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ 
-// TODO: Provisional value 3200 (= pulses per motor revolution). For bench-testing the bare
-//       motor's rotation direction. Replace with 1084.4*B (at 16 microsteps) once the
-//       reduction stages (122:1 worm x B:1 belt) are installed.
-#define AXIS1_STEPS_PER_DEGREE       3200 //  12800, n. Number of steps per degree:                                          <-Req'd
+// 200 steps x 16 microsteps x 122 (worm) x 3 (belt 60T:20T) / 360 = 3253.333 (2026-12-17).
+//       Was 3200 for bench-testing the bare motor. At 32 microsteps use 6506.667.
+#define AXIS1_STEPS_PER_DEGREE   3253.333 //  12800, n. Number of steps per degree:                                          <-Req'd
                                           //         n = (stepper_steps * micro_steps * overall_gear_reduction)/360.0
                                           //         TEST: 200 * 16 * 1(gear) / 360 = 8.89  REAL: 200 * 16 * 122(gear) / 360 = 1084.4
 #define AXIS1_REVERSE                 OFF //    OFF, ON Reverses movement direction, or reverse wiring instead to correct.   <-Often
@@ -102,9 +101,9 @@
 
 // If runtime axis settings are enabled changes in the section below will be ignored (disable in SWS or by wiping NV/EEPROM):
 // \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/ \/
-// TODO: Provisional value 3200, same reasoning as AXIS1. Replace with 1084.4*B (at 16
-//       microsteps) once the reduction stages are installed.
-#define AXIS2_STEPS_PER_DEGREE       3200 //  12800, n. Number of steps per degree:                                          <-Req'd
+// 200 steps x 16 microsteps x 122 (worm) x 2.4 (belt 48T:20T) / 360 = 2602.667 (2026-12-17).
+//       Worm teeth on Dec are not yet confirmed; if 120, use 2560.0. At 32 microsteps use 5205.333.
+#define AXIS2_STEPS_PER_DEGREE   2602.667 //  12800, n. Number of steps per degree:                                          <-Req'd
                                           //         n = (stepper_steps * micro_steps * overall_gear_reduction)/360.0
                                           //         TEST: 200 * 16 * 1(gear) / 360 = 8.89  REAL: 200 * 16 * 122(gear) / 360 = 1084.4
 #define AXIS2_REVERSE                 OFF //    OFF, ON Reverses movement direction, or reverse wiring instead to correct.   <-Often
@@ -211,11 +210,11 @@
 #define TRACK_COMPENSATION_MEMORY     OFF //    OFF, ON Remembers refraction/pointing model compensated tracking settings.    Option
 
 // SLEWING BEHAVIOUR ------------------------------------------ see https://onstep.groups.io/g/main/wiki/Configuration_Mount#SLEWING
-// Must be changed together with STEPS_PER_DEGREE. At 3200 steps/deg, 1.0 deg/sec makes the
-// motor turn exactly one revolution per second (3200 Hz), which is easy to observe by eye.
-// Leaving this at 45.0 would give 144 kHz on :R9#, far above the TB6600 20 kHz input limit,
-// and the motor would certainly stall. Retune within 1.0-4.0 deg/sec for the actual gear
-// ratio once the reduction stages are installed.
+// Must be changed together with STEPS_PER_DEGREE. With the reduction stages installed
+// (3253.333 / 2602.667 steps/deg), 1.0 deg/sec gives 3253 Hz (61 RPM) on RA and 2603 Hz
+// (49 RPM) on Dec. Leaving this at 45.0 would give over 100 kHz on :R9#, far above the
+// TB6600 20 kHz input limit, and the motor would certainly stall. Raise it only after
+// checking for stalls at 150% / 200% (procedure 4.10, check 5).
 #define SLEW_RATE_BASE_DESIRED        1.0 //    1.0, n. Desired slew rate in deg/sec. Adjustable at run-time from            <-Req'd
                                           //         1/2 to 2x this rate, and as performace considerations require.
 #define SLEW_RATE_MEMORY              OFF //    OFF, ON Remembers rates set across power cycles.                              Option
